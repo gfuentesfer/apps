@@ -4,6 +4,7 @@
   "private": true,
   "description": "MyArrows Flutter app — base de datos SQLite embebida",
   "scripts": {
+    "import:bows": "npm install --prefix scripts && node scripts/import-compound-bows.js",
     "db:build": "npm install --prefix scripts && node scripts/build-sqlite-db.js"
   }
 }

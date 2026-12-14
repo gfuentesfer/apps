@@ -396,4 +396,17 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get arrowModelGeneric => 'Astil de flecha';
+
+  @override
+  String get arrowTubeType => 'Tipo de tubo de flecha';
+
+  @override
+  String get arrowTubeAll => 'Todos los tipos';
+
+  @override
+  String get arrowTubeIndoorCarbon => 'Carbono grueso de sala — serie 23';
+
+  @override
+  String get arrowTubeIndoorAluminum =>
+      'Aluminio grueso de sala — calibre 22/23';
 }

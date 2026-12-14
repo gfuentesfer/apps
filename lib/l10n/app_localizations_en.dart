@@ -394,4 +394,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get arrowModelGeneric => 'Arrow shaft';
+
+  @override
+  String get arrowTubeType => 'Arrow tube type';
+
+  @override
+  String get arrowTubeAll => 'All arrow types';
+
+  @override
+  String get arrowTubeIndoorCarbon => 'Indoor carbon — thick 23';
+
+  @override
+  String get arrowTubeIndoorAluminum => 'Indoor aluminum — 22/23';
 }

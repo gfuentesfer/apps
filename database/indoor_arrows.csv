@@ -1,0 +1,20 @@
+# Catálogo editable de flechas gruesas para sala.
+# Campos separados por punto y coma (;):
+# marca;modelo;material;categoria;diametro_interno_mm;diametro_exterior_mm;calibres;gpi;longitud_maxima_in;descripcion
+# categoria: indoor-carbon-23 o indoor-aluminum-23
+# Los GPI desconocidos se dejan vacíos; no se asignan valores aproximados.
+
+Skylon;Bruxx 23;Carbono;indoor-carbon-23;8.0;9.1;300,350,400,500;;32;100 % carbono, rectitud ±0.0015 pulgadas
+Skylon;Empros 23;Carbono;indoor-carbon-23;8.0;9.0;300,350,400,500;;32;Trenzado 3K, rectitud ±0.003 pulgadas
+Black Eagle;PS23;Carbono;indoor-carbon-23;;9.2;300,350,400,500;;32;Rectitud ±0.001 pulgadas
+Carbon Express;CXL Pro;Carbono;indoor-carbon-23;;9.1;150,250,350;;32;Tubo histórico para sala y 3D, rectitud ±0.0025 pulgadas
+Carbon Express;LineJammer Pro;Carbono;indoor-carbon-23;;9.3;;;32;Diámetro exterior máximo legal de World Archery
+Gold Tip;Nine.3 Max;Carbono;indoor-carbon-23;;9.3;250,300,350,400;;32;Diseñada para calibres de 9.3 mm
+Gold Tip;X-Cutter;Carbono;indoor-carbon-23;;9.3;;;32;Modelo exterior X-Cutter de gran diámetro
+Victory;V-TAC 23;Carbono;indoor-carbon-23;;9.2;300,350,400,500;;32;Recubrimiento ICE, rectitud ±0.001 pulgadas
+Easton;Fatboy;Carbono;indoor-carbon-23;;9.2;300,340,400,500;;32;Flecha de sala y 3D, rectitud ±0.003 pulgadas
+Easton;Superdrive 23;Carbono;indoor-carbon-23;;9.2;325,375,475;;32;Gama alta de sala, rectitud ±0.002 pulgadas
+Easton;X23;Aluminio;indoor-aluminum-23;;9.13;2312,2314,2315,2318;;32;Aleación 7178-T9, rectitud ±0.001 pulgadas
+Easton;X7 Eclipse 22;Aluminio;indoor-aluminum-23;;8.73;2212,2213,2214;;32;Aleación 7178-T9, rectitud ±0.001 pulgadas
+Easton;X7 Eclipse 23;Aluminio;indoor-aluminum-23;;9.13;2312,2314,2315;;32;Aleación 7178-T9, rectitud ±0.001 pulgadas
+Easton;RX-7;Aluminio;indoor-aluminum-23;;9.13;22,23;;32;Tubo de aluminio específico para sala

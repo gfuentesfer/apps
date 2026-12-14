@@ -72,6 +72,8 @@ class CompatibleArrow {
     required this.modelName,
     this.arrowFamily,
     this.material,
+    this.insideDiameterMm,
+    this.outsideDiameterMm,
     this.description,
     required this.spine,
     this.spineLabel,
@@ -87,6 +89,8 @@ class CompatibleArrow {
   final String modelName;
   final String? arrowFamily;
   final String? material;
+  final double? insideDiameterMm;
+  final double? outsideDiameterMm;
   final String? description;
   final int spine;
   final String? spineLabel;
@@ -103,6 +107,8 @@ class CompatibleArrow {
       modelName: json['modelName'] as String,
       arrowFamily: json['arrowFamily'] as String?,
       material: json['material'] as String?,
+      insideDiameterMm: parseJsonDoubleOrNull(json['insideDiameterMm']),
+      outsideDiameterMm: parseJsonDoubleOrNull(json['outsideDiameterMm']),
       description: json['description'] as String?,
       spine: parseJsonInt(json['spine']),
       spineLabel: json['spineLabel'] as String?,

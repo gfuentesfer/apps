@@ -3,6 +3,8 @@ const path = require('path');
 const Database = require('better-sqlite3');
 const { execSqlFile } = require('./pg-to-sqlite');
 const { importCharts } = require('./sqlite-chart-importer');
+const { importCompoundBows } = require('./import-compound-bows');
+const { importIndoorArrows } = require('./import-indoor-arrows');
 
 const root = path.join(__dirname, '..');
 const outDir = path.join(root, 'assets', 'database');
@@ -13,7 +15,7 @@ const seedFiles = [
   path.join(root, 'database', 'archery', '03_seed_easton_rules.sql'),
   path.join(root, 'database', 'archery', '04_seed_sample_spine_data.sql'),
   path.join(root, 'database', 'archery', '05_seed_arrow_models.sql'),
-  path.join(root, 'database', 'archery', '10_compound_bow_catalog.sql'),
+  // compound_bows.csv es la fuente maestra editable de arcos compuestos.
   path.join(root, 'database', 'menu.sql'),
   path.join(root, 'database', 'archery', '07_spine_group_lookup.sql'),
   path.join(root, 'database', 'archery', '08_seed_skylon_models.sql'),
@@ -36,8 +38,16 @@ function main() {
     execSqlFile(db, fs.readFileSync(file, 'utf8'), file);
   }
 
+  const bowImport = importCompoundBows(db);
+  if (bowImport.models > 0) {
+    console.log(`Arcos compuestos CSV importados: ${bowImport.brands} marca(s), ${bowImport.models} modelo(s).`);
+  }
+
   console.log('Importando charts Easton, Victory y Skylon...');
   importCharts(db);
+
+  const indoorImport = importIndoorArrows(db);
+  console.log(`Flechas indoor CSV importadas: ${indoorImport.models} modelo(s), ${indoorImport.variants} variante(s).`);
 
   const counts = {
     spine_chart_entry: db.prepare('SELECT COUNT(*) AS n FROM spine_chart_entry').get().n,

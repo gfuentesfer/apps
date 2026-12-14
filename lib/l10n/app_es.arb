@@ -130,5 +130,10 @@
   "arrowModelJazz": "Aluminio principiante",
   "arrowModelFmj": "Full metal jacket caza",
   "arrowModelAxis": "Carbono caza",
-  "arrowModelGeneric": "Astil de flecha"
+  "arrowModelGeneric": "Astil de flecha",
+
+  "arrowTubeType": "Tipo de tubo de flecha",
+  "arrowTubeAll": "Todos los tipos",
+  "arrowTubeIndoorCarbon": "Carbono grueso de sala — serie 23",
+  "arrowTubeIndoorAluminum": "Aluminio grueso de sala — calibre 22/23"
 }

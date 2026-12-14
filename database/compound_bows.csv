@@ -1,0 +1,94 @@
+# Catálogo maestro editable de arcos compuestos para MyArrows.
+# El script de reconstrucción elimina la base SQLite existente y la crea desde cero.
+# Campos separados por punto y coma (;):
+# marca;modelo;año;ibo_fps;peso_min_lbs;peso_max_lbs;tirada_min_in;tirada_max_in;eje_eje_in;brace_height_in;notas
+# Ejemplo para añadir un arco nuevo (puedes copiar esta línea sin el carácter inicial #):
+# Hoyt;Ejemplo RX;2026;350;40;60;25;30;33.00;6.00;Velocidad IBO de referencia según fabricante
+Athens Archery;AthenX 29;2024;338;40;70;25;30;29;6;
+Athens Archery;AthenX 33;2024;342;40;70;25;30;33;6;
+Athens Archery;Ridge 32;2023;332;40;70;25;30;32;6.5;
+Bear Archery;Alaskan XT;2024;335;45;70;25;30;33;6.5;
+Bear Archery;Kuma 30;2023;338;45;70;25;30;30;6.5;
+Bear Archery;Legion;2023;332;45;70;25;30;32;6.5;
+Bear Archery;Species EV;2022;320;45;70;25;30;30;7;
+Bowtech;Reckoning 38;2024;348;50;70;25;30;38;6;
+Bowtech;Revolt X 30;2024;346;50;70;25;30;30;6;
+Bowtech;Revolt X 34;2024;350;50;70;25;30;34;6;
+Bowtech;Carbon One X 34;2023;345;50;70;25;30;34;6;
+Bowtech;SR350;2022;350;50;70;25;30;35;6;
+Bowtech;Solution SS;2021;336;50;70;25;30;32;6;
+Darton Archery;MA-3;2024;336;40;70;25;30;33;6.5;
+Darton Archery;MA-5;2024;340;40;70;25;30;35;6.5;
+Darton Archery;Sovereign;2023;338;40;70;25;30;34;6.5;
+Elite Archery;Enkore;2024;342;40;70;25;30;33;6;
+Elite Archery;Ember;2023;328;40;70;25;30;32;6.5;
+Elite Archery;Remedy;2023;338;40;70;25;30;33;6.5;
+Elite Archery;Rezult 36;2022;340;40;70;25;30;36;6;
+Hoyt;RX-7 30;2025;345;40;60;25;30;30;6;
+Hoyt;RX-7 33;2025;348;40;60;25;30;33;6;
+Hoyt;RX-7 Ultra;2025;350;40;60;25;30;33;6;
+Hoyt;Ventum Pro 30;2024;342;40;60;25;30;30;6.1;
+Hoyt;Ventum Pro 33;2024;346;40;60;25;30;33;6.1;
+Hoyt;Carbon RX-8 33;2023;344;40;60;25;30;33;6.2;
+Hoyt;Torrex XT Long Draw;2022;332;30;70;26;32;34.75;7;
+Mathews;Lift X 29;2025;342;50;70;25;30;29;6;
+Mathews;Lift X 33;2025;345;50;70;25;30;33;6;
+Mathews;Phase 4 29;2024;340;50;70;25;30;29;6;
+Mathews;Phase 4 33;2024;343;50;70;25;30;33;6;
+Mathews;Halon X 33;2023;342;50;70;25;30;33;6;
+Mathews;V3X 33;2022;340;50;70;25;30;33;6;
+Mathews;Triax;2021;335;50;70;25;30;30;6;
+Mission;Switch;2024;328;40;70;25;30;32;7;
+Mission;Hammr;2023;318;40;70;25;30;31;7;
+Mission;Craze G2;2022;310;30;70;25;30;30;7.25;
+PSE;EVO NTN 30;2024;340;50;70;25;30;30;6;
+PSE;EVO NTN 33;2024;343;50;70;25;30;33;6;
+PSE;Brute NXT 32;2023;332;50;70;25;30;32;6.5;
+PSE;Xpedite NXT 33;2023;340;50;70;25;30;33;6;
+PSE;Stinger X 32;2022;328;40;70;25;30;32;7;
+PSE;Uprising 33;2022;320;40;70;25;30;33;7;
+Prime;Nexus 4 33;2024;341;40;80;25;30;33;6;
+Prime;Nexus 4 36;2024;344;40;80;25;30;36;6;
+Prime;Inline 4 33;2023;340;40;80;25;30;33;6;
+Prime;Inline 5 35;2023;343;40;80;25;30;35;6;
+Prime;Black 5;2022;338;40;80;25;30;35;6;
+Topoint;X40;2024;330;40;60;25;31;40;7.25;Arco de precisión target (Cam 1/Cam 2)
+Topoint;Pro Reliance 38;2024;330;40;60;24.5;30.5;38;7.5;Arco de precisión target
+Topoint;Pro Reliance 36;2024;330;40;60;24;30;36;7;Arco de precisión target
+Topoint;Breth 36;2024;330;40;60;24;30;36;7;Arco target / 3D
+Topoint;T1;2024;320;20;60;19;30;31;7;Iniciación / multi-ajuste
+Topoint;M1;2024;320;19;70;19;30;28;7;Iniciación / multi-ajuste
+Topoint;M2;2024;320;19;70;19;30;31;7;Iniciación / multi-ajuste
+Bowtech;Reckoning Gen 2 36;2024;332;40;70;25.5;30;36;6.75;Target / 3D (DeadLock + FlipDisc Pro)
+Bowtech;Reckoning Gen 2 39;2024;326;40;70;26.5;33.5;39;6.75;Target (326 fps Med Cam / 320 fps Long Cam)
+Bowtech;Reckoning 35;2022;335;40;70;26;31;35;7;Target / 3D
+Bowtech;Core SR;2024;344;50;70;25;30;33;6;Caza / 3D (CenterMass + DeadLock)
+Bowtech;Core SS;2024;337;40;70;26;31;31.5;6.25;Caza / 3D (ciclo suave)
+Bowtech;SS34;2023;331;40;70;26;31.5;34;6.75;Caza / 3D
+Bowtech;Revolt XL;2023;350;40;70;27.5;33;33;6.63;Aperturas largas (hasta 358 fps en modo Performance)
+Bowtech;CP28;2023;335;40;70;24.5;30;28;6.5;Compacto
+Bowtech;Eva Shockey Gen 2;2023;323;30;60;23.5;28.5;30;7;Aperturas cortas / medias
+Mathews;Title 36;2024;333;50;70;25;30.5;36;6.5;Target (Limb Shift Technology)
+Mathews;Title 38;2024;330;50;70;26;31.5;38;7;Target (Limb Shift Technology)
+Mathews;Title 40;2024;322;50;70;27;32.5;40;7.5;Target (Limb Shift Technology)
+Mathews;TRX 34;2023;334;40;70;23.5;30;34;6.5;Target / 3D
+Mathews;TRX 38;2020;328;40;70;23;30;38;7.5;Target
+Mathews;TRX 40;2023;325;40;70;25.5;32;40;7.5;Target
+Mathews;Lift 29.5;2024;348;45;80;24.5;30;29.5;6;Caza / 3D (3.99 lbs)
+Mathews;Lift 33;2024;343;45;80;26;31.5;33;6.5;Caza / 3D
+Mathews;V3 31;2021;342;50;75;26;30.5;31;6;Caza
+Hoyt;Concept X 37;2025;330;30;70;25;31;37;7;Target (velocidad medida bajo estándar ATA)
+Hoyt;Concept X 40;2025;327;30;70;26;32;40;7.25;Target (velocidad medida bajo estándar ATA)
+Hoyt;Concept XTS 37;2026;334;30;70;25;31;37;7;Target (sistema XTS + polea SCTR 2.0, velocidad ATA)
+Hoyt;Stratos 36 HBT;2023;318;30;70;24.5;31;36.5;7.38;Target (eje-eje real 36.5", velocidad ATA)
+Hoyt;Stratos 40 HBT;2023;318;30;70;25.5;32;40;7;Target (velocidad ATA)
+Hoyt;Alpha X 30;2024;344;40;80;25;30;30.38;6.19;Caza / 3D (velocidad ATA)
+Hoyt;Alpha X 33;2024;334;40;80;26;31;33;6.38;Caza / 3D (velocidad ATA)
+Topoint;Starting 36;2024;320;19;60;20;31;36;7;Iniciación target / multi-ajuste sin prensa (let-off 75%, peso 3.65 lbs)
+PSE;Dominator Duo X 35 (M2);2025;349;40;60;25;29;35;6.625;Target polea M2 (let-off 75%, peso 4.6 lbs)
+PSE;Dominator Duo X 35 (SE2);2025;338;40;60;25.5;31;35;7;Target polea SE2 (let-off 65-75%, peso 4.6 lbs)
+PSE;Dominator Duo X 35 (EM2);2025;324;30;60;22;28;35;6.625;Target aperturas cortas polea EM2 (let-off 65-75%)
+PSE;Dominator Duo 40 (M2);2024;340;40;60;27;31;40;7.25;Target polea M2 (let-off 65-75%, peso 5.2 lbs)
+PSE;Dominator Duo 40 (SE2);2024;325;40;60;27.5;33;40;7.625;Target polea SE2 (let-off 65-75%, peso 5.2 lbs)
+
+

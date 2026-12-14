@@ -192,5 +192,10 @@
   "arrowModelJazz": "Beginner aluminum",
   "arrowModelFmj": "Full metal jacket hunting",
   "arrowModelAxis": "Carbon hunting",
-  "arrowModelGeneric": "Arrow shaft"
+  "arrowModelGeneric": "Arrow shaft",
+
+  "arrowTubeType": "Arrow tube type",
+  "arrowTubeAll": "All arrow types",
+  "arrowTubeIndoorCarbon": "Indoor carbon — thick 23",
+  "arrowTubeIndoorAluminum": "Indoor aluminum — 22/23"
 }

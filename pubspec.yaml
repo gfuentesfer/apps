@@ -41,6 +41,7 @@ dependencies:
   sqflite: ^2.4.2
   path: ^1.9.1
   path_provider: ^2.1.5
+  sqflite_common_ffi_web: ^1.2.2
 
 dev_dependencies:
   flutter_test:
@@ -60,6 +61,7 @@ flutter_launcher_icons:
   image_path: assets/images/app_icon.png
   adaptive_icon_background: "#1a0a3e"
   adaptive_icon_foreground: assets/images/app_icon.png
+  adaptive_icon_foreground_inset: 0
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec

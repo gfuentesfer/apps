@@ -19,7 +19,7 @@ kotlin {
 }
 
 android {
-    namespace = "com.gff.myarrows"
+    namespace = "com.gff"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
@@ -29,7 +29,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.gff.myarrows"
+        applicationId = "com.gff"
         minSdk = flutter.minSdkVersion
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode

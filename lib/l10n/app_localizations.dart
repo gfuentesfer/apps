@@ -811,6 +811,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Arrow shaft'**
   String get arrowModelGeneric;
+
+  /// No description provided for @arrowTubeType.
+  ///
+  /// In en, this message translates to:
+  /// **'Arrow tube type'**
+  String get arrowTubeType;
+
+  /// No description provided for @arrowTubeAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All arrow types'**
+  String get arrowTubeAll;
+
+  /// No description provided for @arrowTubeIndoorCarbon.
+  ///
+  /// In en, this message translates to:
+  /// **'Indoor carbon — thick 23'**
+  String get arrowTubeIndoorCarbon;
+
+  /// No description provided for @arrowTubeIndoorAluminum.
+  ///
+  /// In en, this message translates to:
+  /// **'Indoor aluminum — 22/23'**
+  String get arrowTubeIndoorAluminum;
 }
 
 class _AppLocalizationsDelegate

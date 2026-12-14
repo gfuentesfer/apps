@@ -43,6 +43,15 @@ class ArrowService {
     required double drawWeightLbs,
     required double drawLengthInches,
     int? speedFps,
+    String arrowTubeType = 'ALL',
+    String calculationMode = 'TABLE',
+    int pointWeightGrains = 100,
+    int knownSpine = 400,
+    double arrowMarginInches = 0.5,
+    String formulaGoal = 'BUY',
+    int distanceM = 18,
+    int fletchingWeight = 20,
+    int nockPinWeight = 18,
   }) async {
     try {
       return await _repository.recommend(
@@ -52,6 +61,15 @@ class ArrowService {
         drawWeightLbs: drawWeightLbs,
         drawLengthInches: drawLengthInches,
         speedFps: speedFps,
+        arrowTubeType: arrowTubeType,
+        calculationMode: calculationMode,
+        pointWeightGrains: pointWeightGrains,
+        knownSpine: knownSpine,
+        arrowMarginInches: arrowMarginInches,
+        formulaGoal: formulaGoal,
+        distanceM: distanceM,
+        fletchingWeight: fletchingWeight,
+        nockPinWeight: nockPinWeight,
       );
     } on ArrowRepositoryException catch (e) {
       throw ArrowServiceException(e.message);

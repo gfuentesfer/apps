@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:myarrowsapp/l10n/app_localizations.dart';
 
 import '../models/arrow_recommendation.dart';
@@ -39,9 +38,16 @@ class _ArrowCalculatorScreenState extends State<ArrowCalculatorScreen> {
   Manufacturer? _selectedManufacturer;
   CompoundBowBrand? _selectedCompoundBowBrand;
   CompoundBowModel? _selectedCompoundBowModel;
+  String _arrowTubeType = 'ALL';
+  String _calculationMode = 'TABLE';
+  int _formulaPointWeight = 220;
+  final int _formulaKnownSpine = 400;
+  double _formulaMargin = 0.5;
   bool _fpsManuallyAdjusted = false;
   bool _fpsUnknown = true;
   int _speedFps = 320;
+  final String _formulaGoal = 'BUY';
+  int _distanceM = 18;
 
   ArrowRecommendationResult? _result;
 
@@ -249,9 +255,16 @@ class _ArrowCalculatorScreenState extends State<ArrowCalculatorScreen> {
         manufacturerId: _selectedManufacturer!.id,
         bowTypeId: _selectedBowType!.id,
         shootingStyleId: _selectedShootingStyle?.id,
-        drawWeightLbs: double.parse(_drawWeightController.text),
-        drawLengthInches: double.parse(_drawLengthController.text),
+        drawWeightLbs: _parseDecimal(_drawWeightController.text),
+        drawLengthInches: _parseDecimal(_drawLengthController.text),
         speedFps: _fpsUnknown ? null : _speedFps,
+        arrowTubeType: _arrowTubeType,
+        calculationMode: _calculationMode,
+        pointWeightGrains: _calculationMode == 'FORMULA' ? _formulaPointWeight : 100,
+        knownSpine: _formulaKnownSpine,
+        arrowMarginInches: _formulaMargin,
+        formulaGoal: _formulaGoal,
+        distanceM: _distanceM,
       );
 
       if (!mounted) return;
@@ -259,6 +272,8 @@ class _ArrowCalculatorScreenState extends State<ArrowCalculatorScreen> {
         _result = result;
         _calculating = false;
       });
+
+      await _showResultDialog(_result ?? result);
     } catch (e) {
       if (!mounted) return;
       setState(() {
@@ -268,334 +283,23 @@ class _ArrowCalculatorScreenState extends State<ArrowCalculatorScreen> {
     }
   }
 
-  @override
-  Widget build(BuildContext context) {
+  Future<void> _showResultDialog(ArrowRecommendationResult result) async {
     final l10n = AppLocalizations.of(context);
-
-    return Scaffold(
-      appBar: AppBar(title: Text(l10n.arrowCalculator)),
-      body: _loadingCatalog
-          ? const Center(child: CircularProgressIndicator())
-          : Form(
-              key: _formKey,
-              child: ListView(
-                padding: const EdgeInsets.all(16),
-                children: [
-                  if (_errorMessage != null) ...[
-                    Card(
-                      color: Theme.of(context).colorScheme.errorContainer,
-                      child: Padding(
-                        padding: const EdgeInsets.all(12),
-                        child: Text(_errorMessage!),
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                  ],
-                  _sectionTitle(context, l10n.yourBow),
-                  if (_manufacturers.isEmpty)
-                    Card(
-                      child: Padding(
-                        padding: const EdgeInsets.all(12),
-                        child: Text(l10n.menuLoadError),
-                      ),
-                    )
-                  else
-                    DropdownButtonFormField<Manufacturer>(
-                      value: _selectedManufacturer,
-                    decoration: InputDecoration(
-                      labelText: l10n.arrowBrand,
-                      border: const OutlineInputBorder(),
-                    ),
-                    items: _manufacturers
-                        .map(
-                          (m) => DropdownMenuItem(
-                            value: m,
-                            child: Text(m.name),
-                          ),
-                        )
-                        .toList(),
-                    onChanged: _onManufacturerChanged,
-                  ),
-                  if (_bowTypes.isNotEmpty) ...[
-                  const SizedBox(height: 12),
-                  DropdownButtonFormField<BowType>(
-                    value: _selectedBowType,
-                    decoration: InputDecoration(
-                      labelText: l10n.bowType,
-                      border: const OutlineInputBorder(),
-                    ),
-                    items: _bowTypes
-                        .map(
-                          (b) => DropdownMenuItem(
-                            value: b,
-                            child: Text(l10n.bowTypeLabel(b.code, b.description)),
-                          ),
-                        )
-                        .toList(),
-                    onChanged: _onBowTypeChanged,
-                  ),
-                  ],
-                  if (_filteredStyles.length > 1) ...[
-                    const SizedBox(height: 12),
-                    DropdownButtonFormField<ShootingStyle>(
-                      value: _selectedShootingStyle,
-                      decoration: InputDecoration(
-                        labelText: l10n.shootingStyle,
-                        border: const OutlineInputBorder(),
-                      ),
-                      items: _filteredStyles
-                          .map(
-                            (s) => DropdownMenuItem(
-                              value: s,
-                              child: Text(
-                                l10n.shootingStyleLabel(s.code, s.description),
-                              ),
-                            ),
-                          )
-                          .toList(),
-                      onChanged: (value) => setState(() {
-                        _selectedShootingStyle = value;
-                        _result = null;
-                        _updateFpsFromChart();
-                      }),
-                    ),
-                  ],
-                  if (_isCompound && _compoundBowBrands.isNotEmpty) ...[
-                    const SizedBox(height: 12),
-                    DropdownButtonFormField<CompoundBowBrand>(
-                      value: _selectedCompoundBowBrand,
-                      decoration: InputDecoration(
-                        labelText: l10n.compoundBowBrand,
-                        border: const OutlineInputBorder(),
-                        helperText: l10n.compoundBowBrandHint,
-                      ),
-                      items: [
-                        DropdownMenuItem<CompoundBowBrand>(
-                          value: null,
-                          child: Text(l10n.compoundBowManual),
-                        ),
-                        ..._compoundBowBrands.map(
-                          (b) => DropdownMenuItem(
-                            value: b,
-                            child: Text(b.name),
-                          ),
-                        ),
-                      ],
-                      onChanged: _onCompoundBowBrandChanged,
-                    ),
-                    if (_selectedCompoundBowBrand != null &&
-                        _compoundBowModels.isNotEmpty) ...[
-                      const SizedBox(height: 12),
-                      DropdownButtonFormField<CompoundBowModel>(
-                        value: _selectedCompoundBowModel,
-                        decoration: InputDecoration(
-                          labelText: l10n.compoundBowModel,
-                          border: const OutlineInputBorder(),
-                        ),
-                        items: [
-                          DropdownMenuItem<CompoundBowModel>(
-                            value: null,
-                            child: Text(l10n.compoundBowSelectModel),
-                          ),
-                          ..._compoundBowModels.map(
-                            (m) => DropdownMenuItem(
-                              value: m,
-                              child: Text(
-                                '${m.displayLabel} — ${l10n.compoundBowIboFps(m.iboFps)}',
-                              ),
-                            ),
-                          ),
-                        ],
-                        onChanged: _onCompoundBowModelChanged,
-                      ),
-                    ],
-                  ],
-                  const SizedBox(height: 12),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: TextFormField(
-                          controller: _drawWeightController,
-                          decoration: InputDecoration(
-                            labelText: l10n.drawWeight,
-                            border: const OutlineInputBorder(),
-                            suffixText: 'lbs',
-                          ),
-                          keyboardType: const TextInputType.numberWithOptions(
-                            decimal: true,
-                          ),
-                          inputFormatters: [
-                            FilteringTextInputFormatter.allow(
-                              RegExp(r'^\d*\.?\d*'),
-                            ),
-                          ],
-                          validator: (v) {
-                            if (v == null || v.isEmpty) return l10n.required;
-                            final n = double.tryParse(v);
-                            if (n == null || n < 10 || n > 100) {
-                              return l10n.drawWeightRange;
-                            }
-                            return null;
-                          },
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: TextFormField(
-                          controller: _drawLengthController,
-                          decoration: InputDecoration(
-                            labelText: l10n.drawLength,
-                            border: const OutlineInputBorder(),
-                            suffixText: '"',
-                          ),
-                          keyboardType: const TextInputType.numberWithOptions(
-                            decimal: true,
-                          ),
-                          inputFormatters: [
-                            FilteringTextInputFormatter.allow(
-                              RegExp(r'^\d*\.?\d*'),
-                            ),
-                          ],
-                          validator: (v) {
-                            if (v == null || v.isEmpty) return l10n.required;
-                            final n = double.tryParse(v);
-                            if (n == null || n < 20 || n > 34) {
-                              return l10n.drawLengthRange;
-                            }
-                            return null;
-                          },
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 20),
-                  _sectionTitle(context, l10n.bowSpeedFps),
-                  CheckboxListTile(
-                    contentPadding: EdgeInsets.zero,
-                    controlAffinity: ListTileControlAffinity.leading,
-                    title: Text(l10n.fpsUnknown),
-                    subtitle: Text(l10n.fpsUnknownHint),
-                    value: _fpsUnknown,
-                    onChanged: (value) {
-                      if (value == null) return;
-                      setState(() {
-                        _fpsUnknown = value;
-                        _fpsManuallyAdjusted = false;
-                        _result = null;
-                      });
-                      if (!value) {
-                        if (_selectedCompoundBowModel != null) {
-                          setState(() =>
-                              _speedFps = _selectedCompoundBowModel!.iboFps);
-                        } else {
-                          _updateFpsFromChart();
-                        }
-                      }
-                    },
-                  ),
-                  if (!_fpsUnknown) ...[
-                  if (_selectedCompoundBowModel != null && !_fpsManuallyAdjusted)
-                    Text(
-                      l10n.fpsFromBowModel(
-                        _selectedCompoundBowModel!.displayLabel,
-                        _selectedCompoundBowModel!.iboFps,
-                      ),
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            color: Theme.of(context).colorScheme.primary,
-                          ),
-                    )
-                  else if (_fpsManuallyAdjusted)
-                    Text(
-                      l10n.fpsManualOverride,
-                      style: Theme.of(context).textTheme.bodySmall,
-                    )
-                  else if (_activeChart != null)
-                    Text(
-                      l10n.chartLabel(_activeChart!.chartName),
-                      style: Theme.of(context).textTheme.bodySmall,
-                    ),
-                  const SizedBox(height: 8),
-                  Row(
-                    children: [
-                      Text(
-                        '$_speedFps FPS',
-                        style: Theme.of(context).textTheme.titleMedium,
-                      ),
-                      if (_activeChart?.referenceFpsMin != null)
-                        Padding(
-                          padding: const EdgeInsets.only(left: 8),
-                          child: Text(
-                            l10n.fpsReference(
-                              _activeChart!.referenceFpsMin!,
-                              _activeChart!.referenceFpsMax!,
-                            ),
-                            style: Theme.of(context).textTheme.bodySmall,
-                          ),
-                        ),
-                    ],
-                  ),
-                  Slider(
-                    value: _speedFps.toDouble(),
-                    min: 250,
-                    max: 360,
-                    divisions: 110,
-                    label: '$_speedFps FPS',
-                    onChanged: (v) => setState(() {
-                      _speedFps = v.round();
-                      _fpsManuallyAdjusted = true;
-                      _result = null;
-                    }),
-                  ),
-                  ],
-                  const SizedBox(height: 8),
-                  FilledButton.icon(
-                    onPressed: _calculating ? null : _calculate,
-                    icon: _calculating
-                        ? const SizedBox(
-                            width: 18,
-                            height: 18,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          )
-                        : const Icon(Icons.calculate),
-                    label: Text(
-                      _calculating ? l10n.calculating : l10n.calculateArrow,
-                    ),
-                  ),
-                  if (_result != null) ...[
-                    const SizedBox(height: 24),
-                    _buildResults(context, l10n, _result!),
-                  ],
-                ],
-              ),
-            ),
-    );
-  }
-
-  Widget _sectionTitle(BuildContext context, String title) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
-      child: Text(
-        title,
-        style: Theme.of(context).textTheme.titleMedium?.copyWith(
-              fontWeight: FontWeight.w600,
-            ),
-      ),
-    );
-  }
-
-  Widget _buildResults(
-    BuildContext context,
-    AppLocalizations l10n,
-    ArrowRecommendationResult result,
-  ) {
     final primarySpine =
         result.spines.isNotEmpty ? result.spines.first : null;
     final rec = result.recommendations;
 
-    return Column(
+    final content = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
       children: [
-        _sectionTitle(context, l10n.recommendation),
+        Text(
+          l10n.recommendation,
+          style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.w600,
+              ),
+        ),
+        const SizedBox(height: 16),
         Card(
           child: Padding(
             padding: const EdgeInsets.all(16),
@@ -646,9 +350,11 @@ class _ArrowCalculatorScreenState extends State<ArrowCalculatorScreen> {
           ),
         ],
         const SizedBox(height: 20),
-        _sectionTitle(
-          context,
+        Text(
           l10n.compatibleModels(result.arrows.length),
+          style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.w600,
+              ),
         ),
         if (result.arrows.isEmpty)
           Card(
@@ -660,6 +366,30 @@ class _ArrowCalculatorScreenState extends State<ArrowCalculatorScreen> {
         else
           ...result.arrows.map((arrow) => _arrowCard(context, l10n, arrow)),
       ],
+    );
+
+    await showDialog<void>(
+      context: context,
+      barrierDismissible: true,
+      builder: (dialogContext) => AlertDialog(
+        title: Row(
+          children: [
+            const Icon(Icons.check_circle_outline),
+            const SizedBox(width: 8),
+            Expanded(child: Text(l10n.recommendation)),
+          ],
+        ),
+        content: SizedBox(
+          width: 520,
+          child: SingleChildScrollView(child: content),
+        ),
+        actions: [
+          FilledButton(
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: Text(MaterialLocalizations.of(dialogContext).backButtonTooltip),
+          ),
+        ],
+      ),
     );
   }
 
@@ -735,6 +465,10 @@ class _ArrowCalculatorScreenState extends State<ArrowCalculatorScreen> {
                   _chip(l10n.totalWeight('${arrow.totalWeightGrains}')),
                 if (arrow.maxLengthInches != null)
                   _chip(l10n.maxLength('${arrow.maxLengthInches}')),
+                if (arrow.insideDiameterMm != null)
+                  _chip('ID ${arrow.insideDiameterMm} mm'),
+                if (arrow.outsideDiameterMm != null)
+                  _chip('OD ${arrow.outsideDiameterMm} mm'),
               ],
             ),
           ],
@@ -748,6 +482,370 @@ class _ArrowCalculatorScreenState extends State<ArrowCalculatorScreen> {
       label: Text(label, style: const TextStyle(fontSize: 12)),
       visualDensity: VisualDensity.compact,
       materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+    );
+  }
+
+  double _parseDecimal(String value) {
+    return double.parse(value.trim().replaceAll(',', '.'));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+
+    return Scaffold(
+      appBar: AppBar(title: Text(l10n.arrowCalculator)),
+      body: _loadingCatalog
+          ? const Center(child: CircularProgressIndicator())
+          : Form(
+              key: _formKey,
+              child: ListView(
+                padding: const EdgeInsets.all(16),
+                children: [
+                  if (_errorMessage != null) ...[
+                    Card(
+                      color: Theme.of(context).colorScheme.errorContainer,
+                      child: Padding(
+                        padding: const EdgeInsets.all(12),
+                        child: Text(_errorMessage!),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                  ],
+                  _sectionTitle(context, l10n.yourBow),
+                  if (_manufacturers.isEmpty)
+                    Card(
+                      child: Padding(
+                        padding: const EdgeInsets.all(12),
+                        child: Text(l10n.menuLoadError),
+                      ),
+                    )
+                  else
+                    DropdownButtonFormField<Manufacturer>(
+                      value: _selectedManufacturer,
+                      decoration: InputDecoration(
+                        labelText: l10n.arrowBrand,
+                        border: const OutlineInputBorder(),
+                      ),
+                      items: _manufacturers
+                          .map(
+                            (m) => DropdownMenuItem(
+                              value: m,
+                              child: Text(m.name),
+                            ),
+                          )
+                          .toList(),
+                      onChanged: _onManufacturerChanged,
+                    ),
+                  const SizedBox(height: 12),
+                  DropdownButtonFormField<String>(
+                    value: _arrowTubeType,
+                    decoration: InputDecoration(
+                      labelText: l10n.arrowTubeType,
+                      border: const OutlineInputBorder(),
+                    ),
+                    items: [
+                      DropdownMenuItem(value: 'ALL', child: Text(l10n.arrowTubeAll)),
+                      DropdownMenuItem(
+                        value: 'indoor-carbon-23',
+                        child: Text(l10n.arrowTubeIndoorCarbon),
+                      ),
+                      DropdownMenuItem(
+                        value: 'indoor-aluminum-23',
+                        child: Text(l10n.arrowTubeIndoorAluminum),
+                      ),
+                    ],
+                    onChanged: (value) {
+                      if (value == null) return;
+                      setState(() {
+                        _arrowTubeType = value;
+                        _result = null;
+                      });
+                    },
+                  ),
+                  if (_bowTypes.isNotEmpty) ...[
+                    const SizedBox(height: 12),
+                    DropdownButtonFormField<BowType>(
+                      value: _selectedBowType,
+                      decoration: InputDecoration(
+                        labelText: l10n.bowType,
+                        border: const OutlineInputBorder(),
+                      ),
+                      items: _bowTypes
+                          .map(
+                            (b) => DropdownMenuItem(
+                              value: b,
+                              child: Text(l10n.bowTypeLabel(b.code, b.description)),
+                            ),
+                          )
+                          .toList(),
+                      onChanged: _onBowTypeChanged,
+                    ),
+                  ],
+                  if (_filteredStyles.length > 1) ...[
+                    const SizedBox(height: 12),
+                    DropdownButtonFormField<ShootingStyle>(
+                      value: _selectedShootingStyle,
+                      decoration: InputDecoration(
+                        labelText: l10n.shootingStyle,
+                        border: const OutlineInputBorder(),
+                      ),
+                      items: _filteredStyles
+                          .map(
+                            (s) => DropdownMenuItem(
+                              value: s,
+                              child: Text(l10n.shootingStyleLabel(s.code, s.description)),
+                            ),
+                          )
+                          .toList(),
+                      onChanged: (value) => setState(() {
+                        _selectedShootingStyle = value;
+                        _result = null;
+                        _updateFpsFromChart();
+                      }),
+                    ),
+                  ],
+                  if (_isCompound && _compoundBowBrands.isNotEmpty) ...[
+                    const SizedBox(height: 12),
+                    DropdownButtonFormField<CompoundBowBrand>(
+                      value: _selectedCompoundBowBrand,
+                      decoration: InputDecoration(
+                        labelText: l10n.compoundBowBrand,
+                        border: const OutlineInputBorder(),
+                        helperText: l10n.compoundBowBrandHint,
+                      ),
+                      items: [
+                        DropdownMenuItem<CompoundBowBrand>(
+                          value: null,
+                          child: Text(l10n.compoundBowManual),
+                        ),
+                        ..._compoundBowBrands.map(
+                          (b) => DropdownMenuItem(
+                            value: b,
+                            child: Text(b.name),
+                          ),
+                        ),
+                      ],
+                      onChanged: _onCompoundBowBrandChanged,
+                    ),
+                    if (_selectedCompoundBowBrand != null &&
+                        _compoundBowModels.isNotEmpty) ...[
+                      const SizedBox(height: 12),
+                      DropdownButtonFormField<CompoundBowModel>(
+                        value: _selectedCompoundBowModel,
+                        decoration: InputDecoration(
+                          labelText: l10n.compoundBowModel,
+                          border: const OutlineInputBorder(),
+                        ),
+                        items: [
+                          DropdownMenuItem<CompoundBowModel>(
+                            value: null,
+                            child: Text(l10n.compoundBowSelectModel),
+                          ),
+                          ..._compoundBowModels.map(
+                            (m) => DropdownMenuItem(
+                              value: m,
+                              child: Text('${m.displayLabel} — ${l10n.compoundBowIboFps(m.iboFps)}'),
+                            ),
+                          ),
+                        ],
+                        onChanged: _onCompoundBowModelChanged,
+                      ),
+                    ],
+                  ],
+                  const SizedBox(height: 12),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: TextFormField(
+                          controller: _drawWeightController,
+                          decoration: InputDecoration(
+                            labelText: l10n.drawWeight,
+                            border: const OutlineInputBorder(),
+                            suffixText: 'lbs',
+                          ),
+                          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                          validator: (v) {
+                            if (v == null || v.isEmpty) return l10n.required;
+                            final n = double.tryParse(v.replaceAll(',', '.'));
+                            if (n == null || n < 10 || n > 100) return l10n.drawWeightRange;
+                            return null;
+                          },
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: TextFormField(
+                          controller: _drawLengthController,
+                          decoration: InputDecoration(
+                            labelText: l10n.drawLength,
+                            border: const OutlineInputBorder(),
+                            suffixText: '"',
+                          ),
+                          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                          validator: (v) {
+                            if (v == null || v.isEmpty) return l10n.required;
+                            final n = double.tryParse(v.replaceAll(',', '.'));
+                            if (n == null || n < 20 || n > 34) return l10n.drawLengthRange;
+                            return null;
+                          },
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 20),
+                  _sectionTitle(context, l10n.bowSpeedFps),
+                  CheckboxListTile(
+                    contentPadding: EdgeInsets.zero,
+                    controlAffinity: ListTileControlAffinity.leading,
+                    title: Text(l10n.fpsUnknown),
+                    subtitle: Text(l10n.fpsUnknownHint),
+                    value: _fpsUnknown,
+                    onChanged: (value) {
+                      if (value == null) return;
+                      setState(() {
+                        _fpsUnknown = value;
+                        _fpsManuallyAdjusted = false;
+                        _result = null;
+                      });
+                      if (!value) {
+                        if (_selectedCompoundBowModel != null) {
+                          setState(() => _speedFps = _selectedCompoundBowModel!.iboFps);
+                        } else {
+                          _updateFpsFromChart();
+                        }
+                      }
+                    },
+                  ),
+                  if (!_fpsUnknown) ...[
+                    if (_selectedCompoundBowModel != null && !_fpsManuallyAdjusted)
+                      Text(
+                        l10n.fpsFromBowModel(_selectedCompoundBowModel!.displayLabel, _selectedCompoundBowModel!.iboFps),
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Theme.of(context).colorScheme.primary),
+                      )
+                    else if (_fpsManuallyAdjusted)
+                      Text(l10n.fpsManualOverride, style: Theme.of(context).textTheme.bodySmall)
+                    else if (_activeChart != null)
+                      Text(l10n.chartLabel(_activeChart!.chartName), style: Theme.of(context).textTheme.bodySmall),
+                    const SizedBox(height: 8),
+                    Row(
+                      children: [
+                        Text('$_speedFps FPS', style: Theme.of(context).textTheme.titleMedium),
+                        if (_activeChart?.referenceFpsMin != null)
+                          Padding(
+                            padding: const EdgeInsets.only(left: 8),
+                            child: Text(
+                              l10n.fpsReference(_activeChart!.referenceFpsMin!, _activeChart!.referenceFpsMax!),
+                              style: Theme.of(context).textTheme.bodySmall,
+                            ),
+                          ),
+                      ],
+                    ),
+                    Slider(
+                      value: _speedFps.toDouble(),
+                      min: 250,
+                      max: 360,
+                      divisions: 110,
+                      label: '$_speedFps FPS',
+                      onChanged: (v) => setState(() {
+                        _speedFps = v.round();
+                        _fpsManuallyAdjusted = true;
+                        _result = null;
+                      }),
+                    ),
+                  ],
+                  const SizedBox(height: 8),
+                  _sectionTitle(context, 'Método de cálculo'),
+                  SegmentedButton<String>(
+                    segments: const [
+                      ButtonSegment(value: 'TABLE', label: Text('Tablas'), icon: Icon(Icons.table_chart_outlined)),
+                      ButtonSegment(value: 'FORMULA', label: Text('Fórmula'), icon: Icon(Icons.calculate_outlined)),
+                    ],
+                    selected: {_calculationMode},
+                    onSelectionChanged: (selection) {
+                      setState(() {
+                        _calculationMode = selection.first;
+                        _result = null;
+                      });
+                    },
+                  ),
+                  if (_calculationMode == 'FORMULA') ...[
+                    const SizedBox(height: 12),
+                    DropdownButtonFormField<double>(
+                      value: _formulaMargin,
+                      decoration: const InputDecoration(
+                        labelText: 'Margen de longitud',
+                        border: OutlineInputBorder(),
+                      ),
+                      items: const [
+                        DropdownMenuItem(value: 0.5, child: Text('Precisión / sala +0,5 in')),
+                        DropdownMenuItem(value: 1.0, child: Text('Exterior / 3D +1,0 in')),
+                        DropdownMenuItem(value: 1.5, child: Text('Caza con cuchillas +1,5 in')),
+                      ],
+                      onChanged: (value) {
+                        if (value == null) return;
+                        setState(() {
+                          _formulaMargin = value;
+                          _result = null;
+                        });
+                      },
+                    ),
+                  ],
+                  const SizedBox(height: 12),
+                  DropdownButtonFormField<int>(
+                    value: _distanceM,
+                    decoration: const InputDecoration(
+                      labelText: 'Distancia objetivo',
+                      border: OutlineInputBorder(),
+                    ),
+                    items: const [
+                      DropdownMenuItem(value: 18, child: Text('18 m — Sala')),
+                      DropdownMenuItem(value: 40, child: Text('40 m — Aire libre corto')),
+                      DropdownMenuItem(value: 50, child: Text('50 m — Aire libre estándar')),
+                      DropdownMenuItem(value: 70, child: Text('70 m — Aire libre largo')),
+                    ],
+                    onChanged: (value) {
+                      if (value == null) return;
+                      setState(() {
+                        _distanceM = value;
+                        _formulaPointWeight = switch (value) {
+                          18 => 200,
+                          40 => 125,
+                          50 => 110,
+                          _ => 100,
+                        };
+                        _formulaMargin = value == 18 ? 0.5 : 1.0;
+                        _result = null;
+                      });
+                    },
+                  ),
+                  const SizedBox(height: 12),
+                  FilledButton.icon(
+                    onPressed: _calculating ? null : _calculate,
+                    icon: _calculating
+                        ? const SizedBox(
+                            width: 18,
+                            height: 18,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : const Icon(Icons.calculate),
+                    label: Text(_calculating ? l10n.calculating : l10n.calculateArrow),
+                  ),
+                ],
+              ),
+            ),
+    );
+  }
+
+  Widget _sectionTitle(BuildContext context, String title) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      child: Text(
+        title,
+        style: Theme.of(context).textTheme.titleMedium?.copyWith(
+              fontWeight: FontWeight.w600,
+            ),
+      ),
     );
   }
 }

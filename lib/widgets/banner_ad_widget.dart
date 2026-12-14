@@ -1,5 +1,3 @@
-import 'dart:io' show Platform;
-
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
@@ -20,8 +18,12 @@ class _BannerAdWidgetState extends State<BannerAdWidget> {
   bool _loaded = false;
 
   String get _adUnitId {
-    if (Platform.isAndroid) return AdConfig.androidBannerId;
-    if (Platform.isIOS) return AdConfig.iosBannerId;
+    if (defaultTargetPlatform == TargetPlatform.android) {
+      return AdConfig.androidBannerId;
+    }
+    if (defaultTargetPlatform == TargetPlatform.iOS) {
+      return AdConfig.iosBannerId;
+    }
     return '';
   }
 

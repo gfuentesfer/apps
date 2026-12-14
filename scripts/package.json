@@ -1,7 +1,13 @@
 {
   "name": "myarrows-scripts",
   "private": true,
+  "scripts": {
+    "import:bows": "node import-compound-bows.js",
+    "import:bows-asset-only": "node import-compound-bows.js --asset-only",
+    "build:sqlite": "node build-sqlite-db.js"
+  },
   "dependencies": {
-    "better-sqlite3": "^11.10.0"
+    "better-sqlite3": "^11.10.0",
+    "myarrowsapp": "file:.."
   }
 }
